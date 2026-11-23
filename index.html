@@ -125,7 +125,10 @@
       position: fixed;
       bottom: 24px;
       left: 50%;
-      transform: translateX(-50%) translateY(120%);
+      transform: translateX(-50%) translateY(calc(100% + 48px));
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
       z-index: 100;
       background: #0f172a;
       color: #ffffff;
@@ -135,13 +138,20 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, visibility 0.25s ease;
       cursor: pointer;
       max-width: 90vw;
     }
 
     #install-banner.visible {
       transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    body.pwa-standalone #install-banner {
+      display: none !important;
     }
 
     #install-banner button {
@@ -242,14 +252,20 @@
     const installBtn = document.getElementById('btn-install-pwa');
 
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+                         window.matchMedia('(display-mode: minimal-ui)').matches ||
                          window.navigator.standalone === true;
+
+    if (isStandalone) {
+      document.body.classList.add('pwa-standalone');
+      if (installBanner) installBanner.remove();
+    }
 
     window.addEventListener('beforeinstallprompt', (e) => {
       // Prevenir el banner automático para mostrar nuestro banner estilizado
       e.preventDefault();
       deferredPrompt = e;
 
-      if (!isStandalone && installBanner) {
+      if (!isStandalone && installBanner && document.body.contains(installBanner)) {
         installBanner.classList.add('visible');
       }
     });
